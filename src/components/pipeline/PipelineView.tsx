@@ -161,13 +161,34 @@ function TargetCard({ i }: { i: Insight }) {
 type SortKey = "name" | "stage" | "fit" | "health" | "last" | "size" | "ownership" | "deal" | "source";
 type Sort = { key: SortKey; dir: 1 | -1 };
 
-function Th({ k, sort, onSort, children }: { k: SortKey; sort: Sort; onSort: (k: SortKey) => void; children: React.ReactNode }) {
+// Short hover / keyboard-focus explanations for each column header.
+const COLUMN_HELP: Record<SortKey, string> = {
+  name: "The company, with its founder underneath. Click a name to open the full profile.",
+  stage: "Where the company sits in our process, from first identified through closing (or nurture, if they're not ready).",
+  fit: "Strategic fit score out of 100, measured against gaps in our portfolio. Higher is a better fit.",
+  health: "How warm the relationship is: how long since our last touch compared with how often this stage calls for one.",
+  last: "How long ago we last had a call, meeting, note or intro with this founder.",
+  size: "Approximate annual revenue band.",
+  ownership: "Who owns the company today: the founder, a family, or a private equity firm.",
+  deal: "Platform: a standalone business we'd build around. Add-on: one we'd fold into an existing portfolio company.",
+  source: "How the relationship started: a referral, our own outreach, an event, or a banker or broker.",
+};
+
+function Th({ k, sort, onSort, children, alignEnd }: { k: SortKey; sort: Sort; onSort: (k: SortKey) => void; children: React.ReactNode; alignEnd?: boolean }) {
+  const tipId = `col-help-${k}`;
   return (
-    <th scope="col" aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"} className="px-3 py-2 font-medium">
-      <button type="button" className="inline-flex items-center gap-1 hover:text-ink" onClick={() => onSort(k)}>
+    <th scope="col" aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"} className="group relative px-3 py-2 font-medium">
+      <button type="button" aria-describedby={tipId} className="inline-flex items-center gap-1 hover:text-ink" onClick={() => onSort(k)}>
         {children}
         <span aria-hidden className="text-faint">{sort.key === k ? (sort.dir === 1 ? "▲" : "▼") : ""}</span>
       </button>
+      <span
+        id={tipId}
+        role="tooltip"
+        className={`pointer-events-none invisible absolute top-full z-20 mt-1 w-60 rounded-md border border-line bg-surface-2 px-3 py-2 text-xs font-normal normal-case leading-snug text-ink opacity-0 shadow-lg transition-opacity delay-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${alignEnd ? "right-2" : "left-2"}`}
+      >
+        {COLUMN_HELP[k]}
+      </span>
     </th>
   );
 }
@@ -236,7 +257,7 @@ function Table({ insights }: { insights: Insight[] }) {
           <thead className="border-b border-line text-xs text-muted">
             <tr>
               <Th k="name" sort={sort} onSort={onSort}>Name</Th><Th k="stage" sort={sort} onSort={onSort}>Stage</Th><Th k="fit" sort={sort} onSort={onSort}>Fit</Th><Th k="health" sort={sort} onSort={onSort}>Health</Th><Th k="last" sort={sort} onSort={onSort}>Last touch</Th>
-              <Th k="size" sort={sort} onSort={onSort}>Size</Th><Th k="ownership" sort={sort} onSort={onSort}>Ownership</Th><Th k="deal" sort={sort} onSort={onSort}>Deal</Th><Th k="source" sort={sort} onSort={onSort}>Source</Th>
+              <Th k="size" sort={sort} onSort={onSort}>Size</Th><Th k="ownership" sort={sort} onSort={onSort} alignEnd>Ownership</Th><Th k="deal" sort={sort} onSort={onSort} alignEnd>Deal</Th><Th k="source" sort={sort} onSort={onSort} alignEnd>Source</Th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
