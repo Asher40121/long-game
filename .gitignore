@@ -44,3 +44,7 @@ next-env.d.ts
 # local-only notes and static demo build
 CLAUDE.local.md
 /build-export/
+
+# real data for the private copy: never commit, never publish
+/Real customer data/
+*.longgame.json
