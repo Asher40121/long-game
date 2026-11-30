@@ -1,4 +1,4 @@
-:HL["/long-game/_next/static/chunks/1co0fokrvsg2v.css","style"]
+:HL["/long-game/_next/static/chunks/2qwf_-85tfvda.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"YYWhSEXmFyJaAMuG0apQ2","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"t_zOvACQkVqDnfjQEKoQg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
