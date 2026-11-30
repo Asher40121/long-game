@@ -41,11 +41,19 @@ export function RelationshipMap({ insights, limit, compact = false }: { insights
   const [showPassed, setShowPassed] = useState(false);
 
   const scroller = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<Tip | null>(null);
   // On narrow screens, start scrolled to today so recent activity (and silences) are visible first.
   useEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
   }, []);
+  // The card is positioned against the window, so hide it whenever anything scrolls.
+  useEffect(() => {
+    if (!tip) return;
+    const hide = () => setTip(null);
+    window.addEventListener("scroll", hide, true);
+    return () => window.removeEventListener("scroll", hide, true);
+  }, [tip]);
   const allRows = useMemo(() => buildRows(insights, today), [insights, today]);
   const passedCount = allRows.filter((r) => r.insight.target.stage === "passed").length;
   const rows = useMemo(() => {
@@ -104,12 +112,13 @@ export function RelationshipMap({ insights, limit, compact = false }: { insights
 
           <ul>
             {rows.map((r) => (
-              <Row key={r.insight.target.id} row={r} x={x} years={years} today={today} end={end} compact={compact} />
+              <Row key={r.insight.target.id} row={r} x={x} years={years} today={today} end={end} compact={compact} onTip={setTip} />
             ))}
           </ul>
         </div>
       </div>
       {compact && <Legend className="mt-3" />}
+      {tip && <TipCard tip={tip} />}
     </div>
   );
 }
@@ -121,6 +130,7 @@ function Row({
   today,
   end,
   compact,
+  onTip,
 }: {
   row: MapRow;
   x: (d: string) => string;
@@ -128,7 +138,14 @@ function Row({
   today: string;
   end: string;
   compact: boolean;
+  onTip: (tip: Tip | null) => void;
 }) {
+  /** Hover (or tap) handlers that show a card for one mark on the timeline. */
+  const tipFor = (content: Omit<Tip, "rect">) => ({
+    onPointerEnter: (e: React.PointerEvent<HTMLElement>) => onTip({ ...content, rect: e.currentTarget.getBoundingClientRect() }),
+    onPointerLeave: () => onTip(null),
+  });
+  const who = `${row.insight.target.founder.name} · ${row.insight.target.name}`;
   const { insight, first, silence, spanDays } = row;
   const t = insight.target;
   const passed = t.stage === "passed";
@@ -167,32 +184,79 @@ function Row({
         {/* The current silence */}
         {silence && (
           <span
-            title={`${daysBetween(silence.from, silence.to)} days without contact`}
+            {...tipFor({
+              kicker: insight.health.status === "gone-quiet" ? "Gone quiet" : "Getting quiet",
+              title: `${daysBetween(silence.from, silence.to)} days without contact`,
+              body: `Last touch ${formatDate(silence.from)}. ${insight.health.label}.`,
+              who,
+            })}
             className={`absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full ${insight.health.status === "gone-quiet" ? "bg-bad/60" : "bg-warn/50"}`}
             style={{ left: x(silence.from), width: `calc(${x(silence.to)} - ${x(silence.from)})` }}
           />
         )}
-        {/* Touchpoints */}
+        {/* Touchpoints: a 16px hover area around each 10px dot */}
         {t.touchpoints.filter((tp) => tp.date <= today).map((tp) => (
           <span
             key={tp.id}
-            title={`${formatDate(tp.date)} · ${TOUCH_TYPES[tp.type].label}: ${tp.summary}`}
-            className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-accent"
+            {...tipFor({
+              kicker: `${TOUCH_TYPES[tp.type].icon} ${TOUCH_TYPES[tp.type].label}`,
+              title: formatDate(tp.date),
+              meta: daysBetween(tp.date, today) === 0 ? "today" : relative(daysBetween(tp.date, today)),
+              body: tp.summary,
+              who,
+            })}
+            className="group/dot absolute top-1/2 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-default items-center justify-center"
             style={{ left: x(tp.date) }}
-          />
+          >
+            <span className="size-2.5 rounded-full border-2 border-surface bg-accent transition-transform group-hover/dot:scale-150" />
+          </span>
         ))}
         {/* Upcoming founder key dates */}
         {upcoming.map((k) => (
           <span
-            key={k.label}
-            title={`${formatDate(k.date)} · ${k.label}`}
-            className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-[1.5px] border-accent bg-surface"
+            key={`${k.date}-${k.label}`}
+            {...tipFor({ kicker: "◇ Upcoming key date", title: formatDate(k.date), meta: `in ${daysBetween(today, k.date)} days`, body: k.label, who })}
+            className="group/dot absolute top-1/2 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-default items-center justify-center"
             style={{ left: x(k.date) }}
-          />
+          >
+            <span className="size-2.5 rotate-45 border-[1.5px] border-accent bg-surface transition-transform group-hover/dot:scale-150" />
+          </span>
         ))}
        </div>
       </div>
     </li>
+  );
+}
+
+/** What the hover card shows, and where the hovered mark is on screen. */
+type Tip = { kicker: string; title: string; meta?: string; body?: string; who: string; rect: DOMRect };
+
+const CARD_W = 288;
+
+/**
+ * The hover card for a timeline mark. Fixed to the window so the map's scroll area can't clip it; opens above the mark
+ * when there's room, otherwise below, and stays on screen horizontally. Visual only: the same details are on each
+ * company's Relationship tab, which keyboard and screen-reader users reach through the row link.
+ */
+function TipCard({ tip }: { tip: Tip }) {
+  const { rect } = tip;
+  const left = Math.min(Math.max(rect.left + rect.width / 2 - CARD_W / 2, 8), window.innerWidth - CARD_W - 8);
+  const above = rect.top > 200;
+  const pos = above ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 };
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none fixed z-50 rounded-xl border border-line bg-surface-2 p-3 text-left shadow-2xl"
+      style={{ left, width: CARD_W, ...pos }}
+    >
+      <p className="text-xs font-medium text-accent">{tip.kicker}</p>
+      <p className="mt-0.5 text-sm font-semibold">
+        {tip.title}
+        {tip.meta && <span className="font-normal text-muted"> · {tip.meta}</span>}
+      </p>
+      {tip.body && <p className="mt-1.5 text-sm leading-snug">{tip.body}</p>}
+      <p className="mt-2 truncate border-t border-line pt-2 text-xs text-muted">{tip.who}</p>
+    </div>
   );
 }
 
