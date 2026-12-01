@@ -72,7 +72,7 @@ export const SEED: SeedTarget[] = [
       { d: 360, type: "gift-note", summary: "Sent a handwritten note for Ashveil's 11th anniversary." },
       { d: 300, type: "meeting", summary: "Visited the Portland studio and met the design team. Her priority is clear: keep the team intact and keep creative control." },
       { d: 210, type: "intro", summary: "Introduced Dana to Fieldstone's head of organized play to compare judge programs. Both said it went well." },
-      { d: 120, type: "meeting", summary: "Dinner with Dana and CFO Marcus Bell. Dana is open to \"exploring a partnership that keeps Ashveil Ashveil.\" Agreed to share high-level financials under NDA." },
+      { d: 120, type: "meeting", summary: "Dinner with Dana and CFO Marcus Bell. Dana is open to \"exploring a partnership that keeps Ashveil true to itself.\" Agreed to share high-level financials under NDA." },
       { d: 75, type: "email", summary: "NDA signed. Received a summary P&L and store-network data; Finance review started." },
       { d: 34, type: "call", summary: "Walked Marcus through our evaluation process and timeline. He flagged change-of-control clauses in their European distribution contracts." },
       { d: 12, type: "meeting", summary: "Video call with Dana on what an integration would and would not change. She asked for a written outline of creative-control commitments." },

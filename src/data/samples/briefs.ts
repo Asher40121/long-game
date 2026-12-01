@@ -15,7 +15,7 @@ Emberline publishes Ashveil, a fantasy trading card game, from Portland, Oregon.
 - A second card game reduces our dependence on Fieldstone's single title, and a fantasy setting complements Fieldstone's science fiction rather than competing for the same players.
 - It fills two portfolio gaps, Continental Europe and the UK, through an organized-play network we couldn't build quickly ourselves.
 - Organized play is the same playbook Corner Pocket runs.
-- The relationship is about 20 months old and trusting. Dana has said she's open to "exploring a partnership that keeps Ashveil Ashveil."
+- The relationship is about 20 months old and trusting. Dana has said she's open to "exploring a partnership that keeps Ashveil true to itself."
 
 ### What the founder cares about
 In order: keeping the design team together in Portland; protecting Ashveil's world and design integrity; staying creative director for at least three years; partial liquidity, since she personally guarantees the print line of credit. Her concerns are a push into mass retail, a faster release schedule and losing control of art direction. She has turned down two private equity approaches because, in her words, they "wanted a release schedule, not a game."
